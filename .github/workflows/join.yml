@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Number at the end of the render run page address (github.com/.../actions/runs/NUMBER)"
-        required: true
+        description: "Leave EMPTY: the latest render run is found automatically"
+        required: false
+permissions:
+  contents: read
+  actions: read
 jobs:
   join:
     runs-on: ubuntu-latest
@@ -13,9 +16,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Find the latest render run
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          if [ -z "$RUN_ID" ]; then RUN_ID=$(gh run list --workflow "Render video (parallel)" --limit 1 --json databaseId --jq '.[0].databaseId'); fi
+          echo "Using run $RUN_ID"
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ steps.find.outputs.id }}
           github-token: ${{ github.token }}
           pattern: part-*
           path: parts
