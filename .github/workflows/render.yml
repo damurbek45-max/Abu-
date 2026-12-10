@@ -13,7 +13,7 @@ env:
   ZIP: any.zip                      # (not used: the zip is found automatically)
   DIR: abu                          # (detected automatically)
   COMP: AbuSimbel           # composition id
-  FRAMES: "1425"            # total frames (47.5 s x 30)
+  FRAMES: "1965"            # total frames (65.5 s x 30)
   AUDIO: voiceover.wav      # optional: also looked for as voiceover.mp3/.wav in the repository root
 jobs:
   render:
@@ -55,6 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Unpack project (finds the zip by itself)
         run: |
           ZIPFILE=$(ls *.zip 2>/dev/null | head -n 1)
